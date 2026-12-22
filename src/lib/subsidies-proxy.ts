@@ -78,30 +78,26 @@ function buildWhereClause(district?: string, query?: string, area?: string | str
     return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
+/** Throws on database errors so an outage is not cached or shown as 0 €. */
 export async function getQuickSubsidiesMetrics(district?: string): Promise<{ totalAmount: number, totalCount: number }> {
     "use cache";
 
-    try {
-        const whereClause = district && district !== 'Berlin' && district !== 'All'
-            ? ilike(subsidies.provider, `%Bezirksamt ${district}%`)
-            : undefined;
+    const whereClause = district && district !== 'Berlin' && district !== 'All'
+        ? ilike(subsidies.provider, `%Bezirksamt ${district}%`)
+        : undefined;
 
-        const result = await db
-            .select({
-                totalAmount: sum(subsidies.amount),
-                totalCount: count(subsidies.id)
-            })
-            .from(subsidies)
-            .where(whereClause);
+    const result = await db
+        .select({
+            totalAmount: sum(subsidies.amount),
+            totalCount: count(subsidies.id)
+        })
+        .from(subsidies)
+        .where(whereClause);
 
-        return {
-            totalAmount: parseFloat(result[0]?.totalAmount || '0'),
-            totalCount: Number(result[0]?.totalCount || 0)
-        };
-    } catch (error) {
-        console.error('[Subsidies Proxy] Quick metrics error:', error);
-        return { totalAmount: 0, totalCount: 0 };
-    }
+    return {
+        totalAmount: parseFloat(result[0]?.totalAmount || '0'),
+        totalCount: Number(result[0]?.totalCount || 0)
+    };
 }
 
 export async function getSubsidiesMetrics(district?: string): Promise<SubsidyMetrics> {
@@ -287,6 +283,27 @@ export async function getSubsidiesMetrics(district?: string): Promise<SubsidyMet
             maxYear: 0,
         };
     }
+}
+
+export interface SubsidySearchResult {
+    records: SubsidyRecord[];
+    /** Totals over every match, not just the returned records */
+    totalCount: number;
+    totalAmount: number;
+}
+
+/** Search with totals. Throws on database errors so callers can tell an outage from "no results". */
+export async function searchSubsidiesWithTotals(query: string, district: string | undefined, limit: number): Promise<SubsidySearchResult> {
+    const whereClause = buildWhereClause(district, query);
+    const [records, totals] = await Promise.all([
+        db.select().from(subsidies).where(whereClause).orderBy(desc(subsidies.year)).limit(limit),
+        db.select({ amount: sum(subsidies.amount), count: count(subsidies.id) }).from(subsidies).where(whereClause),
+    ]);
+    return {
+        records: records as unknown as SubsidyRecord[],
+        totalCount: Number(totals[0]?.count ?? 0),
+        totalAmount: parseFloat(totals[0]?.amount ?? '0'),
+    };
 }
 
 export async function searchSubsidies(

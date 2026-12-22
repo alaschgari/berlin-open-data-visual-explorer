@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect, useTransition } from 'react';
-import { searchSubsidiesAction as searchSubsidies } from '@/app/actions';
-import type { SubsidyRecord } from '@/lib/sync/transform';
+import { useState, useEffect } from 'react';
+import { searchSubsidiesWithTotalsAction as searchSubsidies } from '@/app/actions';
+import type { SubsidySearchResult } from '@/lib/subsidies-proxy';
 import { Search, FileText, CheckCircle, CircleAlert, Sparkles, Database } from 'lucide-react';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useLanguage } from '@/components/LanguageContext';
 import Header from '@/components/Header';
+import LoadError from '@/components/LoadError';
 
 const DISTRICTS = [
     'Mitte', 'Friedrichshain-Kreuzberg', 'Pankow', 'Charlottenburg-Wilmersdorf',
@@ -18,31 +19,30 @@ export default function BeneficiariesPage() {
     const { t, language } = useLanguage();
     const [search, setSearch] = useState('');
     const [districtFilter, setDistrictFilter] = useState('All');
-    const [records, setRecords] = useState<SubsidyRecord[]>([]);
+    const [result, setResult] = useState<SubsidySearchResult>({ records: [], totalCount: 0, totalAmount: 0 });
+    const [error, setError] = useState(false);
+    const [attempt, setAttempt] = useState(0);
     const [loading, setLoading] = useState(true);
-    const [isPending, startTransition] = useTransition();
 
     const debouncedSearch = useDebounce(search, 400);
 
     useEffect(() => {
-        async function loadData() {
-            setLoading(true);
-            try {
-                // Fetch up to 100 matching rows
-                const result = await searchSubsidies(debouncedSearch, districtFilter, undefined, undefined, undefined, 100);
-                setRecords(result);
-            } catch (err) {
+        let cancelled = false;
+        setLoading(true);
+        setError(false);
+        searchSubsidies(debouncedSearch, districtFilter)
+            .then(data => { if (!cancelled) setResult(data); })
+            .catch(err => {
                 console.error('Error fetching subsidies:', err);
-            } finally {
-                setLoading(false);
-            }
-        }
-        loadData();
-    }, [debouncedSearch, districtFilter]);
+                if (!cancelled) setError(true);
+            })
+            .finally(() => { if (!cancelled) setLoading(false); });
+        return () => { cancelled = true; };
+    }, [debouncedSearch, districtFilter, attempt]);
 
-    // Calculate quick stats on current matching slice
-    const totalAmount = records.reduce((sum, r) => sum + r.amount, 0);
-    const averageAmount = records.length > 0 ? totalAmount / records.length : 0;
+    const { records, totalCount, totalAmount } = result;
+    const averageAmount = totalCount > 0 ? totalAmount / totalCount : 0;
+    const locale = language === 'de' ? 'de-DE' : 'en-US';
 
     return (
         <main className="min-h-screen bg-[#0f172a] text-slate-200 p-4 md:p-8 font-[family-name:var(--font-geist-sans)]">
@@ -53,15 +53,11 @@ export default function BeneficiariesPage() {
                 {/* Main section title */}
                 <div className="space-y-2 animate-in fade-in slide-in-from-bottom-4 duration-500">
                     <div className="flex items-center gap-3">
-                        <h2 className="text-3xl font-black text-white tracking-tight">
+                        <h2 className="text-xl font-bold text-white">
                             {t('tab_subsidies')}
                         </h2>
-                        <div className="flex items-center gap-1 px-2.5 py-0.5 bg-emerald-500/10 rounded-full border border-emerald-500/20">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span className="text-xs font-bold text-emerald-500 leading-none">Live DB</span>
-                        </div>
                     </div>
-                    <p className="text-slate-400 text-xs font-medium">
+                    <p className="text-slate-400 text-sm">
                         {language === 'de' 
                             ? 'Durchsuchen Sie alle registrierten Zuwendungen und Förderungen des Landes Berlin direkt aus der Datenbank.'
                             : 'Browse all registered subsidies and grants from the state of Berlin directly from the database.'
@@ -69,19 +65,20 @@ export default function BeneficiariesPage() {
                     </p>
                 </div>
 
+                {error ? <LoadError onRetry={() => setAttempt(n => n + 1)} /> : <>
                 {/* Quick Stats Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-600">
                     <div className="bg-slate-800/40 p-6 rounded-3xl border border-slate-700/50 backdrop-blur-xl shadow-xl flex flex-col justify-between">
                         <span className="text-xs font-bold text-slate-400 mb-2">
-                            {language === 'de' ? 'Matching Einträge' : 'Matching Entries'}
+                            {language === 'de' ? 'Treffer' : 'Matches'}
                         </span>
                         <div className="flex items-baseline gap-2">
                             <span className="text-3xl font-black text-white leading-none">
-                                {loading ? '...' : records.length}
+                                {loading ? '...' : totalCount.toLocaleString(locale)}
                             </span>
-                            {records.length === 100 && (
-                                <span className="text-xs text-amber-500 font-bold bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                                    Limit (100)
+                            {!loading && totalCount > records.length && (
+                                <span className="text-xs text-slate-400">
+                                    {language === 'de' ? `${records.length} neueste in der Liste` : `latest ${records.length} listed`}
                                 </span>
                             )}
                         </div>
@@ -89,7 +86,7 @@ export default function BeneficiariesPage() {
 
                     <div className="bg-slate-800/40 p-6 rounded-3xl border border-slate-700/50 backdrop-blur-xl shadow-xl flex flex-col justify-between">
                         <span className="text-xs font-bold text-slate-400 mb-2">
-                            {language === 'de' ? 'Gesamtfördersumme (Sichtbar)' : 'Total Sum (Visible)'}
+                            {language === 'de' ? 'Fördersumme aller Treffer' : 'Total of all matches'}
                         </span>
                         <span className="text-3xl font-black text-emerald-400 leading-none">
                             {loading ? '...' : `${totalAmount.toLocaleString(language === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 0 })} €`}
@@ -98,7 +95,7 @@ export default function BeneficiariesPage() {
 
                     <div className="bg-slate-800/40 p-6 rounded-3xl border border-slate-700/50 backdrop-blur-xl shadow-xl flex flex-col justify-between">
                         <span className="text-xs font-bold text-slate-400 mb-2">
-                            {language === 'de' ? 'Durchschnittliche Zuwendung' : 'Average Grant'}
+                            {language === 'de' ? 'Durchschnitt je Zuwendung' : 'Average per grant'}
                         </span>
                         <span className="text-3xl font-black text-blue-400 leading-none">
                             {loading ? '...' : `${averageAmount.toLocaleString(language === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 0 })} €`}
@@ -188,6 +185,8 @@ export default function BeneficiariesPage() {
                         </table>
                     </div>
                 </div>
+
+                </>}
 
                 {/* Footer source badge */}
                 <div className="flex justify-center items-center gap-2 text-xs text-slate-400">

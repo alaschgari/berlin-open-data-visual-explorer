@@ -1,7 +1,7 @@
 'use server';
 
 import { getChapterDetails, getDistrictCompareStats } from '@/lib/proxy';
-import { searchSubsidies } from '@/lib/subsidies-proxy';
+import { searchSubsidies, searchSubsidiesWithTotals } from '@/lib/subsidies-proxy';
 import { chapterDetailsSchema, districtSchema, MAX_SUBSIDY_RESULTS, subsidySearchSchema } from '@/lib/validation';
 
 // Only functions exported from this file are exposed as Server Actions.
@@ -29,4 +29,9 @@ export async function searchSubsidiesAction(
     // -1 means "all" for server-side callers; cap it for public callers.
     const safeLimit = input.limit === -1 ? MAX_SUBSIDY_RESULTS : input.limit;
     return searchSubsidies(input.query, input.district, input.area, input.provider, input.recipient, safeLimit);
+}
+
+export async function searchSubsidiesWithTotalsAction(query: string, district?: string) {
+    const input = subsidySearchSchema.parse({ query, district, limit: 100 });
+    return searchSubsidiesWithTotals(input.query, input.district, input.limit);
 }

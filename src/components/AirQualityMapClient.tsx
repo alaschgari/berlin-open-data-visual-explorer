@@ -148,7 +148,7 @@ export default function AirQualityMapClient() {
                             <div className="w-px h-8 bg-slate-700/40"></div>
                             <div className="flex flex-col">
                                 <span className="text-xs font-bold text-slate-400">{t('air_average')}</span>
-                                <span className="text-sm font-black text-white">{stats.average !== null ? stats.average.toFixed(1) : '–'}</span>
+                                <span className="text-sm font-black text-white">{stats.average !== null ? stats.average.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '–'}</span>
                             </div>
                             <div className="w-px h-8 bg-slate-700/40"></div>
                             <div className="flex flex-col">
@@ -164,7 +164,7 @@ export default function AirQualityMapClient() {
 
             <div className="flex flex-col lg:flex-row gap-6">
                 {/* Map */}
-                <div className="flex-1 h-[560px] rounded-3xl overflow-hidden border border-slate-700/50 relative">
+                <div className="h-[560px] lg:flex-1 rounded-3xl overflow-hidden border border-slate-700/50 relative">
                     <MapContainer center={[52.52, 13.405]} zoom={11} className="h-full w-full" style={{ background: '#0f172a' }}>
                         <TileLayer
                             url={BASEMAP_URL}

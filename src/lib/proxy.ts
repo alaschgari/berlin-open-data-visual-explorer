@@ -267,6 +267,7 @@ export async function getLastSyncTime() {
     }
 }
 
+/** Throws on database errors so the page can show an outage instead of zeros. */
 export async function getDistrictCompareStats(district: string) {
     "use cache";
     const { getDistrictMetrics } = await import('./proxy');
@@ -285,30 +286,20 @@ export async function getDistrictCompareStats(district: string) {
 
     // 4. Businesses Count
     const prefix = getDistrictPrefix(district);
-    let businessCount = 0;
-    try {
-        if (prefix) {
-            const result = await db
-                .select({ count: drizzleSql<number>`count(*)` })
-                .from(businesses)
-                .where(like(businesses.lor_id, `${prefix}%`));
-            businessCount = Number(result[0]?.count || 0);
-        } else {
-            const result = await db
-                .select({ count: drizzleSql<number>`count(*)` })
-                .from(businesses);
-            businessCount = Number(result[0]?.count || 0);
-        }
-    } catch (e) {
-        console.error('Error counting businesses in compare stats:', e);
-    }
+    const businessResult = await db
+        .select({ count: drizzleSql<number>`count(*)` })
+        .from(businesses)
+        .where(prefix ? like(businesses.lor_id, `${prefix}%`) : undefined);
+    const businessCount = Number(businessResult[0]?.count || 0);
+
+    // The budget covers every imported year; no records means "no data", not 0 €
+    const hasBudget = finance.recordCount > 0;
 
     return {
         population,
-        budget: finance.budget,
-        actual: finance.actual,
-        diff: finance.diff,
-        perCapita: Math.round(finance.budget / (population || 1)),
+        budget: hasBudget ? finance.budget : null,
+        perCapita: hasBudget ? Math.round(finance.budget / (population || 1)) : null,
+        budgetYears: hasBudget ? { from: finance.years[0], to: finance.years[finance.years.length - 1] } : null,
         subsidiesAmount: subsidies.totalAmount,
         subsidiesCount: subsidies.totalCount,
         businessCount

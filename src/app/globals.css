@@ -23,6 +23,11 @@ body {
   outline: none;
 }
 
+/* Dark map surface while tiles load or fail */
+.leaflet-container {
+  background: #0f172a !important;
+}
+
 /* Custom Leaflet Popup Theme */
 .leaflet-popup-content-wrapper {
   background: rgb(15, 23, 42) !important;

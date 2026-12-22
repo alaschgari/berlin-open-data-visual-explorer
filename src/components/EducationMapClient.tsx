@@ -171,7 +171,7 @@ export default function EducationMapClient() {
 
             <div className="flex flex-col lg:flex-row gap-6">
                 {/* Map */}
-                <div className="flex-1 h-[560px] rounded-3xl overflow-hidden border border-slate-700/50 relative">
+                <div className="h-[560px] lg:flex-1 rounded-3xl overflow-hidden border border-slate-700/50 relative">
                     <MapContainer center={[52.52, 13.405]} zoom={11} preferCanvas className="h-full w-full" style={{ background: '#0f172a' }}>
                         <TileLayer url={BASEMAP_URL} maxNativeZoom={BASEMAP_MAX_ZOOM} attribution={BASEMAP_ATTRIBUTION} />
                         {visible.map(f => {

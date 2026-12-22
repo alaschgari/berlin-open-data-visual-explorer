@@ -14,7 +14,7 @@ interface Translations {
 const translations: Translations = {
     // Header
     'brand_name': { de: 'BERLIN OPEN DATA', en: 'BERLIN OPEN DATA' },
-    'brand_sub': { de: 'Public Services Analytics', en: 'Public Services Analytics' },
+    'brand_sub': { de: 'Offene Verwaltungsdaten', en: 'Public Services Analytics' },
     'last_sync': { de: 'Stand', en: 'Sync' },
     'locale': { de: 'DE', en: 'EN' },
     'built_by': { de: 'Entwickelt von', en: 'Developed by' },
@@ -24,10 +24,10 @@ const translations: Translations = {
     'cat_society': { de: 'Gesellschaft', en: 'Society' },
     'nav_dashboard': { de: 'Dashboard', en: 'Dashboard' },
     'nav_compare': { de: 'Bezirk-Vergleich', en: 'District Comparison' },
-    'nav_beneficiaries': { de: 'Zuwendungen', en: 'Subsidies List' },
+    'nav_beneficiaries': { de: 'Zuwendungen', en: 'Subsidies' },
 
     // Tabs
-    'tab_subsidies': { de: 'Subventionen', en: 'Subsidies' },
+    'tab_subsidies': { de: 'Zuwendungen', en: 'Subsidies' },
     'tab_taxes': { de: 'Steuern', en: 'Taxes' },
     'tab_theft': { de: 'Diebstahl', en: 'Theft' },
     'tab_budget': { de: 'Haushalt', en: 'Budget' },
@@ -46,7 +46,7 @@ const translations: Translations = {
     'hub_highlight_tag': { de: 'Im Fokus', en: 'In Focus' },
     'back_to_hub': { de: 'Zurück zur Übersicht', en: 'Back to Overview' },
 
-    'desc_subsidies': { de: 'Förderungen und Zuschüsse des Landes.', en: 'Funding and grants from the state.' },
+    'desc_subsidies': { de: 'Subventionen, Förderungen und Zuschüsse des Landes.', en: 'Funding and grants from the state.' },
     'desc_taxes': { de: 'Steuereinnahmen und -entwicklung.', en: 'Tax revenue and development.' },
     'desc_budget': { de: 'Verteilung und Planung der Haushaltsgelder.', en: 'Distribution and planning of budget funds.' },
     'desc_theft': { de: 'Fahrrad- und Kfz-Diebstähle nach Ort und Zeit.', en: 'Bicycle and car thefts by place and time.' },
@@ -65,6 +65,7 @@ const translations: Translations = {
     'hub_metric_subsidies': { de: 'Einträge', en: 'Entries' },
     'hub_metric_taxes': { de: 'Gesamteinnahmen', en: 'Total revenue' },
     'hub_metric_theft': { de: 'Erfasste Diebstähle', en: 'Recorded thefts' },
+    'load_error': { de: 'Die Daten sind gerade nicht erreichbar. Bitte in ein paar Minuten neu laden.', en: 'The data is unavailable right now. Please reload in a few minutes.' },
     'reload': { de: 'Neu laden', en: 'Reload' },
     'ww_pathogens': { de: 'Erreger', en: 'Pathogens' },
     'ww_plants': { de: 'Klärwerke', en: 'Treatment plants' },
@@ -112,7 +113,7 @@ const translations: Translations = {
     // Subsidies specific
     'top_recipients': { de: 'Top Empfänger', en: 'Top Recipients' },
     'top_providers': { de: 'Top Geldgeber', en: 'Top Providers' },
-    'subsidies_title': { de: 'Subventions-Suche', en: 'Subsidies' },
+    'subsidies_title': { de: 'Zuwendungs-Suche', en: 'Subsidies' },
     'top_areas': { de: 'Top Bereiche', en: 'Top Areas' },
     'list_view': { de: 'Liste', en: 'List' },
     'map_view': { de: 'Karte', en: 'Map' },
@@ -395,6 +396,8 @@ const translations: Translations = {
     'baustellen_title': { de: 'Baustellen & Störungen', en: 'Construction & Disruptions' },
     'baustellen_subtitle': { de: 'Live-Daten der Verkehrsinformationszentrale (VIZ)', en: 'Live data from the Traffic Information Center (VIZ)' },
     'baustellen_loading': { de: 'Lade Baustellendaten...', en: 'Loading construction data...' },
+    'baustellen_search': { de: 'Straße oder Art suchen...', en: 'Search street or type...' },
+    'baustellen_more': { de: 'Weitere anzeigen', en: 'Show more' },
     'baustellen_count': { de: 'Baustellen', en: 'Construction Sites' },
     'baustellen_map_label': { de: 'Karte der Verkehrsstörungen', en: 'Map of traffic disruptions' },
     'baustellen_street': { de: 'Straße', en: 'Street' },

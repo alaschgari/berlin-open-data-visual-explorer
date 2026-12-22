@@ -4,6 +4,7 @@ import { MapPin, ExternalLink, Clock, Calendar, ShoppingBag, Search, Accessibili
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useLanguage } from './LanguageContext';
+import LoadError from './LoadError';
 import { BASEMAP_URL, BASEMAP_ATTRIBUTION, BASEMAP_MAX_ZOOM } from '@/lib/basemap';
 
 // Fix for Leaflet icon issues in Next.js
@@ -168,6 +169,7 @@ const MarketPopupContent = ({ market, t }: { market: MarketFeature; t: (key: str
 export default function MarketsMapClient({ district }: { district?: string }) {
     const { t, language } = useLanguage();
     const [data, setData] = useState<MarketsGeoJSON | null>(null);
+    const [error, setError] = useState(false);
     const [loading, setLoading] = useState(true);
     const [selectedMarket, setSelectedMarket] = useState<MarketFeature | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
@@ -176,13 +178,14 @@ export default function MarketsMapClient({ district }: { district?: string }) {
 
     useEffect(() => {
         fetch('/api/markets')
-            .then(res => res.json())
+            .then(res => (res.ok ? res.json() : Promise.reject(res.status)))
             .then((geojson: MarketsGeoJSON) => {
                 setData(geojson);
                 setLoading(false);
             })
             .catch(err => {
                 console.error('Failed to fetch markets:', err);
+                setError(true);
                 setLoading(false);
             });
     }, []);
@@ -218,6 +221,8 @@ export default function MarketsMapClient({ district }: { district?: string }) {
             mapElement.scrollIntoView({ behavior: 'smooth' });
         }
     };
+
+    if (error) return <LoadError />;
 
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">

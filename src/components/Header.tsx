@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLanguage } from '@/components/LanguageContext';
 import LanguageToggle from '@/components/LanguageToggle';
-import { LayoutGrid, BarChart3, ArrowRightLeft, ShieldAlert } from 'lucide-react';
+import { LayoutGrid, ArrowRightLeft, HandCoins } from 'lucide-react';
 
 interface HeaderProps {
     showDistrictSelector?: React.ReactNode;
@@ -18,7 +18,7 @@ export default function Header({ showDistrictSelector }: HeaderProps) {
     const navItems = [
         { href: '/', labelKey: 'nav_dashboard', icon: <LayoutGrid className="w-4 h-4" /> },
         { href: '/compare', labelKey: 'nav_compare', icon: <ArrowRightLeft className="w-4 h-4" /> },
-        { href: '/beneficiaries', labelKey: 'nav_beneficiaries', icon: <ShieldAlert className="w-4 h-4" /> },
+        { href: '/beneficiaries', labelKey: 'nav_beneficiaries', icon: <HandCoins className="w-4 h-4" /> },
     ];
 
     return (
@@ -47,13 +47,15 @@ export default function Header({ showDistrictSelector }: HeaderProps) {
                         <Link
                             key={item.href}
                             href={item.href}
-                            className={`flex shrink-0 items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-bold transition-all ${
+                            aria-current={isActive ? 'page' : undefined}
+                            className={`flex shrink-0 grow sm:grow-0 justify-center items-center gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-bold transition-all ${
                                 isActive
                                     ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20'
                                     : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                             }`}
                         >
-                            {item.icon}
+                            {/* Text only on phones so all three entries fit */}
+                            <span className="hidden sm:inline">{item.icon}</span>
                             <span>{t(item.labelKey)}</span>
                         </Link>
                     );

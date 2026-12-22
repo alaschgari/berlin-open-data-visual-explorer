@@ -4,6 +4,7 @@ import { MapPin, Search, Info, Clock, X, ShieldAlert } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useLanguage } from './LanguageContext';
+import LoadError from './LoadError';
 import { BASEMAP_URL, BASEMAP_ATTRIBUTION, BASEMAP_MAX_ZOOM } from '@/lib/basemap';
 
 // Fix for Leaflet icon issues in Next.js
@@ -76,19 +77,21 @@ function MapController({ selectedSpace }: { selectedSpace: ParkingFeature | null
 export default function DisabledParkingMapClient({ district }: { district?: string }) {
     const { t } = useLanguage();
     const [data, setData] = useState<ParkingGeoJSON | null>(null);
+    const [error, setError] = useState(false);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedSpace, setSelectedSpace] = useState<ParkingFeature | null>(null);
 
     useEffect(() => {
         fetch('/api/disabled-parking')
-            .then(res => res.json())
+            .then(res => (res.ok ? res.json() : Promise.reject(res.status)))
             .then((geojson: ParkingGeoJSON) => {
                 setData(geojson);
                 setLoading(false);
             })
             .catch(err => {
                 console.error('Failed to fetch disabled parking spaces:', err);
+                setError(true);
                 setLoading(false);
             });
     }, []);
@@ -151,6 +154,8 @@ export default function DisabledParkingMapClient({ district }: { district?: stri
             totalSpaces
         };
     }, [filteredSpaces]);
+
+    if (error) return <LoadError />;
 
     return (
         <div className="space-y-6">

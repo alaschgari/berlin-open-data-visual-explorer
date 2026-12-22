@@ -44,7 +44,7 @@ export default function NoiseMapClient() {
 
             <div className="flex flex-col lg:flex-row gap-6">
                 {/* Map */}
-                <div className="flex-1 h-[600px] rounded-3xl overflow-hidden border border-slate-700/50">
+                <div className="h-[600px] lg:flex-1 rounded-3xl overflow-hidden border border-slate-700/50">
                     <MapContainer center={[52.52, 13.405]} zoom={11} minZoom={10} className="h-full w-full" style={{ background: '#0f172a' }}>
                         <TileLayer
                             url={BASEMAP_URL}

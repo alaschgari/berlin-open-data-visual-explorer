@@ -26,7 +26,7 @@ import EducationMapWrapper from '@/components/EducationMapWrapper';
 import HubView from '@/components/HubView';
 import ModuleSwitcher from '@/components/ModuleSwitcher';
 import { WastewaterRecord } from '@/lib/wastewater';
-import { ChevronDown, BarChart3, Shield, Waves, PieChart, Users, Building2, Droplets, ShoppingBag, LayoutGrid, Accessibility, Flame, Wind, Volume2, GraduationCap } from 'lucide-react';
+import { ChevronDown, BarChart3, Shield, Waves, PieChart, Users, Building2, Droplets, ShoppingBag, LayoutGrid, Accessibility, Flame, Wind, Volume2, GraduationCap, Construction, HandCoins } from 'lucide-react';
 
 import type { SubsidyMetrics } from '@/lib/subsidies-proxy';
 import type { SubsidyRecord } from '@/lib/sync/transform';
@@ -68,7 +68,7 @@ interface NavItem {
 const TABS_WITHOUT_DISTRICT = new Set(['wastewater', 'air_quality', 'noise', 'education']);
 
 const NAV_ITEMS: NavItem[] = [
-    { id: 'subsidies', labelKey: 'tab_subsidies', icon: <BarChart3 className="w-3.5 h-3.5" />, category: 'finance', priority: 1 },
+    { id: 'subsidies', labelKey: 'tab_subsidies', icon: <HandCoins className="w-3.5 h-3.5" />, category: 'finance', priority: 1 },
     { id: 'taxes', labelKey: 'tab_taxes', icon: <PieChart className="w-3.5 h-3.5" />, category: 'finance', priority: 2 },
     { id: 'budget', labelKey: 'tab_budget', icon: <BarChart3 className="w-3.5 h-3.5" />, category: 'finance', priority: 3 },
     { id: 'theft', labelKey: 'tab_theft', icon: <Shield className="w-3.5 h-3.5" />, category: 'society', priority: 4 },
@@ -77,7 +77,7 @@ const NAV_ITEMS: NavItem[] = [
     { id: 'business', labelKey: 'tab_business', icon: <Building2 className="w-3.5 h-3.5" />, category: 'infrastructure', priority: 7 },
     { id: 'wastewater', labelKey: 'tab_wastewater', icon: <Droplets className="w-3.5 h-3.5" />, category: 'infrastructure', priority: 8 },
     { id: 'traffic', labelKey: 'tab_traffic', icon: <BarChart3 className="w-3.5 h-3.5" />, category: 'infrastructure', priority: 9 },
-    { id: 'baustellen', labelKey: 'tab_baustellen', icon: <Shield className="w-3.5 h-3.5" />, category: 'infrastructure', priority: 10 },
+    { id: 'baustellen', labelKey: 'tab_baustellen', icon: <Construction className="w-3.5 h-3.5" />, category: 'infrastructure', priority: 10 },
     { id: 'waermeplanung', labelKey: 'tab_waermeplanung', icon: <Flame className="w-3.5 h-3.5" />, category: 'infrastructure', priority: 11 },
     { id: 'markets', labelKey: 'tab_markets', icon: <ShoppingBag className="w-3.5 h-3.5" />, category: 'society', priority: 12 },
     { id: 'disabled_parking', labelKey: 'tab_disabled_parking', icon: <Accessibility className="w-3.5 h-3.5" />, category: 'society', priority: 13 },

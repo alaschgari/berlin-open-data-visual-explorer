@@ -6,6 +6,7 @@ import { MapPin, Info, AlertTriangle, Calendar, Search, X, HardHat, ExternalLink
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useLanguage } from './LanguageContext';
+import LoadError from './LoadError';
 import { BASEMAP_URL, BASEMAP_ATTRIBUTION, BASEMAP_MAX_ZOOM } from '@/lib/basemap';
 
 // Fix for Leaflet icon issues in Next.js
@@ -155,12 +156,17 @@ const BaustellenPopupContent = ({ site, t }: { site: BaustellenFeature; t: (key:
     );
 };
 
+/** Sites listed below the map before "show more" */
+const LIST_PAGE = 50;
+
 export default function BaustellenMapClient({ district }: { district?: string }) {
     const { t } = useLanguage();
     const [data, setData] = useState<BaustellenGeoJSON | null>(null);
+    const [error, setError] = useState(false);
     const [loading, setLoading] = useState(true);
     const [selectedSite, setSelectedSite] = useState<BaustellenFeature | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
+    const [visibleCount, setVisibleCount] = useState(LIST_PAGE);
     
     // Date filter state
     const today = new Date();
@@ -171,13 +177,14 @@ export default function BaustellenMapClient({ district }: { district?: string })
 
     useEffect(() => {
         fetch('/api/baustellen')
-            .then(res => res.json())
+            .then(res => (res.ok ? res.json() : Promise.reject(res.status)))
             .then((geojson: BaustellenGeoJSON) => {
                 setData(geojson);
                 setLoading(false);
             })
             .catch(err => {
                 console.error('Failed to fetch baustellen:', err);
+                setError(true);
                 setLoading(false);
             });
     }, []);
@@ -257,6 +264,8 @@ export default function BaustellenMapClient({ district }: { district?: string })
         }
     };
 
+    if (error) return <LoadError />;
+
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="bg-slate-800/50 p-6 rounded-3xl border border-slate-700/50 backdrop-blur-xl shadow-xl">
@@ -300,7 +309,8 @@ export default function BaustellenMapClient({ district }: { district?: string })
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                             <input
                                 type="text"
-                                placeholder={t('hub_search_placeholder')}
+                                placeholder={t('baustellen_search')}
+                                aria-label={t('baustellen_search')}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="bg-slate-900/50 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 w-48 lg:w-64 transition-all"
@@ -385,7 +395,7 @@ export default function BaustellenMapClient({ district }: { district?: string })
             {/* Site List */}
             <div className="bg-slate-800/50 p-6 rounded-3xl border border-slate-700/50 backdrop-blur-xl shadow-xl">
                 <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                    {filteredSites.slice(0, 50).map((site, idx) => {
+                    {filteredSites.slice(0, visibleCount).map((site, idx) => {
                         const p = site.properties;
                         const isMajor = isMajorSeverity(p.severity);
                         const isSelected = selectedSite?.properties.id === site.properties.id;
@@ -422,6 +432,18 @@ export default function BaustellenMapClient({ district }: { district?: string })
                         );
                     })}
                 </div>
+
+                {filteredSites.length > visibleCount && (
+                    <div className="flex flex-col items-center gap-3 pt-6">
+                        <p className="text-xs text-slate-400 tabular-nums">{visibleCount} / {filteredSites.length} {t('baustellen_count')}</p>
+                        <button
+                            onClick={() => setVisibleCount(n => n + LIST_PAGE)}
+                            className="px-4 py-2 rounded-xl bg-slate-700 text-white text-sm font-semibold hover:bg-slate-600 transition-colors"
+                        >
+                            {t('baustellen_more')}
+                        </button>
+                    </div>
+                )}
 
                 {filteredSites.length === 0 && !loading && (
                     <div className="text-center py-12 text-slate-400">
